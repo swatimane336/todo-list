@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+      body {
+        background-image: url(light\ pink0.jpg);
+      }
+      .container {
+        background-color: rgb(255, 255, 255);
+        width: 40%;
+        height: 70px;
+        border-radius: 7px;
+        box-shadow: 2px 3px 2px 1px;
+      }
+      .box input {
+        width: 50%;
+        height: 32px;
+        border-radius: 6px;
+        border-color: rgb(4, 4, 251);
+        font-size: 18px;
+        font-weight: 700;
+        float: left;
+        margin-left: 9px;
+      }
+
+      input[type="date"] {
+        width: 28%;
+        margin-left: 9px;
+      }
+      .box button {
+        width: 14%;
+        height: 37px;
+        background-color: rgb(227, 47, 230);
+        font-size: 18px;
+        border-radius: 6px;
+        font-weight: 600;
+      }
+      .box button:hover {
+        background-color: rgb(255, 115, 0);
+        border-color: rgb(47, 73, 202);
+        box-shadow: 2px 2px 4px 0px;
+      }
+      .table {
+        width: 40%;
+        height: 50px;
+      }
+      .table th {
+        width: 10%;
+        height:35px;
+        font-weight: 600;
+        font-size: 19px;
+        border-width: 2px;
+        box-shadow: 1px 0px 1px 0px rgb(69, 58, 79);
+      }
+
+      .table td {
+        height: 30px;
+        border-width: 2px;
+        box-shadow: 1px 0px 1px 0px rgb(62, 53, 44);
+        font-size: 18px;
+      }
+      #update {
+        display: none;
+      }
+      .completed {
+        text-decoration: line-through;
+        color: rgb(89, 84, 84);
+      }
+      input[type="checkbox"] {
+        width: 20px;
+        height: 20px;
+      }
+      table button {
+        width: 60px;
+        height: 25px;
+        font-size: 16px;
+      }
+      table td:nth-child(4) button {
+        background-color: rgb(10, 163, 10);
+        color: rgb(255, 255, 255);
+      }
+      table td:nth-child(5) button {
+        background-color: red;
+        color: rgb(254, 252, 252);
+      }
+    </style>
+  </head>
+  <body>
+    <center>
+      <br >
+      <br >
+      <h1>MY TO-DO LIST</h1>
+      <div class="container">
+        <div class="box">
+          <br>
+
+          <input type="text" id="stask" placeholder="Enter your task">
+
+          <input type="date" id="sdate">
+          <button id="submit" onclick="add_task()">Add</button>
+          <button id="update">Update</button>
+        
+        </div>
+        
+       
+       
+      </div>
+      <br >
+      <br >
+      <div class="table">
+        <table border="3" id="tablelist">
+          <h1>MY DATA</h1>
+          <tr>
+            <th>TASK</th>
+            <th>DATE</th>
+           
+            
+            <th>EDIT</th>
+            <th>DELETE</th>
+          </tr>
+        </table>
+      </div>
+    </center>
+
+    <script>
+      function add_task() {
+        
+        
+        var etask = document.getElementById("stask").value;
+        var edate = document.getElementById("sdate").value;
+        
+        if (localStorage.getItem("list") == null) {
+          var todoList = [];
+        } else {
+          todoList = JSON.parse(localStorage.getItem("list"));[]
+        }
+        todoList.push({
+          Task: etask,
+          Date: edate,
+          Completed: false,
+        });
+        localStorage.setItem("list", JSON.stringify(todoList));
+
+        
+        show_data();
+      }
+
+      document.onload(show_data());
+
+      
+        
+        function show_data() {
+
+        
+        let todoList = JSON.parse(localStorage.getItem("list")) || [];
+        let data = `<tr><th>DONE</th><th>TASK</th><th>DATE</th><th>EDIT</th><th>DELETE</th></tr>`;
+        todoList.forEach((element, index) => {
+          data += `<tr>
+                    <td><center><input type="checkbox" onclick="toggle_complete(${index})" ${element.Completed ? "checked" : ""}></center></td>
+                    <td class="${element.Completed ? "completed" : ""}">${element.Task}</td>
+                    <td>${element.Date}</td>
+                    <td><center><button onclick="edit_data(${index})">Edit</button></center></td>
+                    <td><center><button onclick="delete_data(${index})"><i class="fa-solid fa-trash"></i></button><center></td>
+                  </tr>`;
+        });
+        document.getElementById("tablelist").innerHTML = data;
+      }
+    
+
+      function delete_data(index) {
+        var todoList;
+
+        if (localStorage.getItem("list") == null) {
+          var todoList = [];
+        } else {
+          todoList = JSON.parse(localStorage.getItem("list"));[]
+        }
+
+        todoList.splice(index, 1);
+        localStorage.setItem("list", JSON.stringify(todoList));
+
+        show_data();
+      }
+
+      function edit_data(index) {
+        document.getElementById("submit").style.display = "none";
+        document.getElementById("update").style.display = "block";
+       
+
+        var todoList;
+        if (localStorage.getItem("list") == null) {
+          var todoList = [];
+        } else {
+          todoList = JSON.parse(localStorage.getItem("list"));[]
+        }
+
+        document.getElementById("stask").value = todoList[index].Task;
+        document.getElementById("sdate").value = todoList[index].Date;
+       
+
+        document.querySelector("#update").onclick = function () {
+          var etask = document.getElementById("stask").value;
+          var edate = document.getElementById("sdate").value;
+         
+          todoList[index].Task = etask;
+          todoList[index].Date = edate;
+         
+
+          localStorage.setItem("list", JSON.stringify(todoList));
+             
+          show_data();
+        };
+      }
+
+      function toggle_complete(index) {
+        let todoList = JSON.parse(localStorage.getItem("list")) || [];
+        todoList[index].Completed = !todoList[index].Completed;
+        localStorage.setItem("list", JSON.stringify(todoList));
+        show_data();
+      }
+      document.addEventListener("DOMContentLoaded", show_data);
+    </script>
+  </body>
+</html>

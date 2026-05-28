@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+      body {
+        background-image: url(light\ pink0.jpg);
+      }
+      .container {
+        background-color: rgb(255, 255, 255);
+        width: 40%;
+        height: 105px;
+        border-radius: 7px;
+        box-shadow: 2px 3px 2px 1px;
+      }
+      .box input {
+        width: 50%;
+        height: 32px;
+        border-radius: 6px;
+        border-color: rgb(4, 4, 251);
+        font-size: 18px;
+        font-weight: 700;
+        float: left;
+        margin-left: 9px;
+      }
+
+      input[type="date"] {
+        width: 28%;
+        margin-left: 9px;
+      }
+      .box button {
+        width: 14%;
+        height: 37px;
+        background-color: rgb(227, 47, 230);
+        font-size: 18px;
+        border-radius: 6px;
+        font-weight: 600;
+      }
+      .box button:hover {
+        background-color: rgb(255, 115, 0);
+        border-color: rgb(47, 73, 202);
+        box-shadow: 2px 2px 4px 0px;
+      }
+      .table {
+        width: 40%;
+        height: 50px;
+      }
+      .table th {
+        width: 25%;
+        height: 35px;
+        font-weight: 600;
+        font-size: 19px;
+        border-width: 2px;
+        box-shadow: 1px 0px 1px 0px rgb(69, 58, 79);
+      }
+
+      .table td {
+        height: 30px;
+        border-width: 2px;
+        box-shadow: 1px 0px 1px 0px rgb(62, 53, 44);
+        font-size: 18px;
+      }
+      #update {
+        display: none;
+      }
+      #radio{
+         font-size:large;
+         display:none;
+      }
+      #edit{
+        height:27px;
+        width:50%;
+        font-size: medium;
+      }
+      #delete{
+        height:27px;
+        width:70%;
+        font-size: medium;
+      }
+    </style>
+  </head>
+  <body>
+    <center>
+      <br >
+      <br >
+      <h1>MY TO-DO LIST</h1>
+      <div class="container">
+        <div class="box">
+          <br>
+
+          <input type="text" id="stask" placeholder="Enter your task">
+
+          <input type="date" id="sdate">
+          <button id="submit" onclick="add_task()">Add</button>
+          <button id="update">Update</button>
+        
+        </div>
+        <br>
+        <div id="radio">
+        
+        <input type="radio" name="radio"value="Done">DONE
+          <input type="radio" name="radio"value="Not Done">NOT DONE 
+        </div>
+        
+      </div>
+      <br >
+      <br >
+      <div class="table">
+        <table border="3" id="tablelist">
+          <h1>MY DATA</h1>
+          <tr>
+            <th>TASK</th>
+            <th>DATE</th>
+            <th>STATUS</th>
+           
+            <th>EDIT</th>
+            <th>DELETE</th>
+          </tr>
+        </table>
+      </div>
+    </center>
+
+    <script>
+      function add_task() {
+
+        
+
+        var etask = document.getElementById("stask").value;
+        var edate = document.getElementById("sdate").value;
+        
+        
+
+        if (localStorage.getItem("list") == null) {
+          var todoList = [];
+        } else {
+          todoList = JSON.parse(localStorage.getItem("list"));
+        }
+        todoList.push({
+          Task: etask,
+          Date: edate,
+          
+        });
+        localStorage.setItem("list", JSON.stringify(todoList));
+
+        show_data();
+      }
+
+      document.onload(show_data());
+
+      function show_data() {
+        if (localStorage.getItem("list") == null) {
+          var todoList = [];
+        } else {
+          todoList = JSON.parse(localStorage.getItem("list"));
+        }
+        var data = " ";
+        data += "<tr>";
+        data += "<th>";
+        data += "TASK";
+        data += "</th>";
+        data += "<th>";
+        data += "DATE";
+        data += "</th>";
+        data += "<th>";
+        data += "STATUS";
+        data += "</th>";
+        
+        data += "<th>";
+        data += "EDIT";
+        data += "</th>";
+        data += "<th>";
+        data += "DELETE";
+        data += "</th>";
+        data += "</tr>";
+
+        todoList.forEach((element, index) => {
+          data += "<tr>";
+
+          data += "<td>";
+          data += element.Task;
+          data += "</td>";
+          data += "<td>";
+          data += element.Date;
+          data += "</td>";
+          let statusColor = element.Radio === "Done" ? "background-color: green; color: white;" : "background-color: red; color: white;";
+           data += `<td style="${statusColor}"><center>${element.Radio || "Not Done"}</center></td>`;
+
+          data += `<td><center><button id="edit" onclick="edit_data(${index})">Edit</button></center></td>`;
+
+          data += `<td><center><button id="delete" onclick="delete_data(${index})"><i class="fa-solid fa-trash"></i></button></center></td>`;
+
+          data += "</tr>";
+        });
+
+        document.getElementById("tablelist").innerHTML = data;
+      }
+
+      function delete_data(index) {
+        var todoList;
+
+        if (localStorage.getItem("list") == null) {
+          var todoList = [];
+        } else {
+          todoList = JSON.parse(localStorage.getItem("list"));
+        }
+
+        todoList.splice(index, 1);
+        localStorage.setItem("list", JSON.stringify(todoList));
+
+        show_data();
+      }
+
+      function edit_data(index) {
+        document.getElementById("submit").style.display = "none";
+        document.getElementById("update").style.display = "block";
+        document.getElementById("radio").style.display = "block";
+        
+        var todoList;
+        if (localStorage.getItem("list") == null) {
+          var todoList = [];
+        } else {
+          todoList = JSON.parse(localStorage.getItem("list"));
+        }
+
+        document.getElementById("stask").value = todoList[index].Task;
+        document.getElementById("sdate").value = todoList[index].Date;
+        document.getElementById("radio").value = todoList[index].Done;
+        document.getElementById("radio").value = todoList[index].Notdone;
+
+        document.querySelector("#update").onclick = function () {
+          var etask = document.getElementById("stask").value;
+          var edate = document.getElementById("sdate").value;
+          var eradio = document.getElementById("radio").value;
+         
+          todoList[index].Task = etask;
+          todoList[index].Date = edate;
+          todoList[index].Radio = document.querySelector('input[name="radio"]:checked').value;
+          
+          localStorage.setItem("list", JSON.stringify(todoList));
+          
+          show_data();
+
+         
+        };
+      }
+     
+    
+    </script>
+  </body>
+</html>
